@@ -177,7 +177,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
               const t = UNO_THEMES[id];
               const selected = themeId === id;
               const unlocked = id === 'classic-velvet' || unlockedItems.includes(`theme:${id}`);
-              const cost = 100;
+              const cost = 350;
               return (
                 <button
                   key={id}
@@ -213,7 +213,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
             {LOUNGE_ROOMS.map((room) => {
               const selected = loungeId === room.id;
               const unlocked = room.id === 'cozy-lounge' || unlockedItems.includes(`lounge:${room.id}`);
-              const cost = 150;
+              const cost = 500;
               return (
                 <button
                   key={room.id}
@@ -255,7 +255,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
             {CARD_STYLES.map((st) => {
               const selected = cardStyleId === st.id;
               const unlocked = st.id === 'classic-oval' || unlockedItems.includes(`style:${st.id}`);
-              const cost = 100;
+              const cost = 400;
               return (
                 <div
                   key={st.id}
@@ -304,7 +304,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
             {CARD_BACKS.map((b) => {
               const selected = cardBackId === b.id;
               const unlocked = b.id === 'classic-oval' || unlockedItems.includes(`back:${b.id}`);
-              const cost = 75;
+              const cost = 300;
               return (
                 <button
                   key={b.id}
