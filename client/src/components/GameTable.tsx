@@ -51,7 +51,7 @@ const QUICK_CHATS = [
   'Take that!',
   'Oh no!',
   'Nice move!',
-  'UNO!',
+  'Last Card!',
   'I am winning!',
   'Haha!',
   'Wait a minute!',
@@ -357,7 +357,7 @@ export const GameTable: React.FC<GameTableProps> = ({
       <Suspense
         fallback={
           <div className="absolute inset-0 flex items-center justify-center text-sm font-semibold opacity-75">
-            Loading 3D UNO Table…
+            Loading 3D KunalCards Table…
           </div>
         }
       >
@@ -381,7 +381,7 @@ export const GameTable: React.FC<GameTableProps> = ({
           style={{ background: theme.tableBg }}
         >
           <Loader2 className="w-10 h-10 animate-spin text-amber-400" />
-          <div className="font-display font-bold text-lg">Preparing 3D UNO Table & Characters…</div>
+          <div className="font-display font-bold text-lg">Preparing 3D KunalCards Table &amp; Characters…</div>
           <p className="text-xs opacity-75">Loading Maya, Alex, Leo & Noah</p>
         </div>
       )}
@@ -437,7 +437,7 @@ export const GameTable: React.FC<GameTableProps> = ({
                   <span className="opacity-75">• {player.cardCount}</span>
                   {player.calledUno && player.cardCount === 1 && (
                     <span className="px-1.5 py-0.2 rounded bg-red-600 text-white text-[9px] font-black">
-                      UNO!
+                      LAST!
                     </span>
                   )}
                   {peerVoice?.active && (
@@ -918,14 +918,14 @@ export const GameTable: React.FC<GameTableProps> = ({
             <button
               onClick={actionCallUno}
               disabled={!canCallUno}
-              title="Call UNO! (Keyboard: U)"
+              title="Call Last Card! (Keyboard: U)"
               className={`px-6 py-2.5 rounded-full font-display font-black text-sm sm:text-base tracking-wider shadow-xl border-2 transition cursor-pointer ${
                 canCallUno
                   ? 'bg-gradient-to-r from-red-600 via-red-500 to-amber-500 border-white text-white animate-pulse scale-105 hover:scale-110'
                   : 'bg-red-950/60 border-red-500/40 text-red-200/60 cursor-not-allowed'
               }`}
             >
-              UNO! {canCallUno ? '(Press U)' : ''}
+              LAST CARD! {canCallUno ? '(Press U)' : ''}
             </button>
           </div>
         </div>

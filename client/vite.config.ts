@@ -11,10 +11,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
-        name: 'KunalUNO — 3D Tabletop & Multiplayer',
-        short_name: 'KunalUNO',
+        name: 'KunalCards — 3D Tabletop Card Game',
+        short_name: 'KunalCards',
         description:
-          'Official Mattel-rules UNO with Solo AI, Pass & Play, Online Multiplayer, and 5 curated tabletop themes.',
+          '3D Tabletop color-matching card game with Solo AI, Pass & Play, Online Multiplayer, and unlockable 3D lounges.',
         theme_color: '#0b3d2e',
         background_color: '#052119',
         display: 'standalone',

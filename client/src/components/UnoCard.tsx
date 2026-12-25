@@ -170,7 +170,7 @@ export const UnoCard: React.FC<UnoCardProps> = ({
             }}
           >
             <span className="font-display font-black tracking-tighter text-white text-[11px] sm:text-xs drop-shadow">
-              UNO
+              KC
             </span>
           </div>
         </div>

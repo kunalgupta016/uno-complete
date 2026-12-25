@@ -27,6 +27,7 @@ import {
 import { CardBackId, CardStyleId, ThemeId } from '../themes/themes';
 import { LoungeRoomId } from '../three/loungeEnvironmentBuilder';
 import { soundEngine } from '../audio/soundEngine';
+import { signalGameplayStart, signalGameplayStop, signalHappyTime } from '../ads/adManager';
 import { PRESET_BOT_CHARACTERS } from '../three/characterBuilder';
 
 export interface LobbySeat {
@@ -108,6 +109,8 @@ interface GameStore {
   playerAvatar: string;
   character: CharacterConfig;
   stats: PlayerStats;
+  coins: number;
+  unlockedItems: string[];
   themeId: ThemeId;
   loungeId: LoungeRoomId;
   cardBackId: CardBackId;
@@ -123,6 +126,8 @@ interface GameStore {
   setProfile: (name: string, avatar: string) => void;
   setCharacter: (c: CharacterConfig) => void;
   recordGameResult: (won: boolean) => void;
+  addCoins: (amount: number) => void;
+  unlockItem: (key: string, cost: number) => boolean;
   setTheme: (id: ThemeId) => void;
   setLounge: (id: LoungeRoomId) => void;
   setCardBack: (id: CardBackId) => void;
@@ -258,6 +263,29 @@ export const useGameStore = create<GameStore>((set, get) => {
     playerAvatar: localStorage.getItem('uno_player_avatar') || 'fox',
     character: loadCharacter(),
     stats: loadStats(),
+    coins: (() => {
+      const raw = localStorage.getItem('kunalcards_coins_v1');
+      const n = raw !== null ? Number(raw) : 250;
+      return Number.isFinite(n) && n >= 0 ? n : 250;
+    })(),
+    unlockedItems: (() => {
+      const defaults = [
+        'lounge:cozy-lounge',
+        'theme:classic-velvet',
+        'style:classic-oval',
+        'back:classic-oval',
+      ];
+      try {
+        const raw = localStorage.getItem('kunalcards_unlocked_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return Array.from(new Set([...defaults, ...parsed]));
+        }
+      } catch {
+        // Ignore parse error
+      }
+      return defaults;
+    })(),
     themeId: (localStorage.getItem('uno_theme') as ThemeId) || 'classic-velvet',
     loungeId: (localStorage.getItem('uno_lounge_id') as LoungeRoomId) || 'cozy-lounge',
     cardBackId: (localStorage.getItem('uno_card_back') as CardBackId) || 'classic-oval',
@@ -288,7 +316,28 @@ export const useGameStore = create<GameStore>((set, get) => {
         gamesPlayed: prev.gamesPlayed + 1,
       };
       localStorage.setItem('uno_stats_v1', JSON.stringify(next));
-      set({ stats: next });
+      const reward = won ? 50 : 15;
+      const nextCoins = get().coins + reward;
+      localStorage.setItem('kunalcards_coins_v1', String(nextCoins));
+      set({ stats: next, coins: nextCoins });
+      signalGameplayStop();
+      if (won) signalHappyTime();
+    },
+    addCoins: (amount) => {
+      const nextCoins = Math.max(0, get().coins + amount);
+      localStorage.setItem('kunalcards_coins_v1', String(nextCoins));
+      set({ coins: nextCoins });
+    },
+    unlockItem: (key, cost) => {
+      const { coins, unlockedItems } = get();
+      if (unlockedItems.includes(key)) return true;
+      if (coins < cost) return false;
+      const nextCoins = coins - cost;
+      const nextUnlocked = [...unlockedItems, key];
+      localStorage.setItem('kunalcards_coins_v1', String(nextCoins));
+      localStorage.setItem('kunalcards_unlocked_v1', JSON.stringify(nextUnlocked));
+      set({ coins: nextCoins, unlockedItems: nextUnlocked });
+      return true;
     },
     setTheme: (themeId) => {
       localStorage.setItem('uno_theme', themeId);
@@ -353,6 +402,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     setPassAndPlayReady: (passAndPlayReady) => set({ passAndPlayReady }),
 
     startSoloGame: (botCount, difficulty, rules) => {
+      signalGameplayStart();
       clearLocalAI();
       const { playerId, playerName, playerAvatar, character } = get();
       const botAvatars = ['owl', 'cat', 'dragon', 'panda', 'robot'];
@@ -394,6 +444,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     },
 
     startPassAndPlay: (players, rules) => {
+      signalGameplayStart();
       clearLocalAI();
       const setups: PlayerSetup[] = players.map((p, idx) => ({
         id: `local_p_${idx + 1}`,

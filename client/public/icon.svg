@@ -14,6 +14,6 @@
     <rect x="-126" y="-176" width="252" height="352" rx="28" fill="#ffffff"/>
     <rect x="-110" y="-160" width="220" height="320" rx="20" fill="url(#cardGrad)"/>
     <ellipse cx="0" cy="0" rx="88" ry="128" transform="rotate(24)" fill="#facc15" opacity="0.95"/>
-    <text x="0" y="28" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="88" fill="#111827" letter-spacing="-3">UNO</text>
+    <text x="0" y="28" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="88" fill="#111827" letter-spacing="-3">KC</text>
   </g>
 </svg>

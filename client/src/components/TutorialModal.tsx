@@ -7,7 +7,7 @@ import { UnoCard } from './UnoCard';
 
 const STEPS = [
   {
-    title: '1. Objective of UNO',
+    title: '1. Objective of KunalCards',
     body: 'Be the first player to empty your hand! Each round, the winner scores points from the cards left in opponents’ hands. First player to reach 500 points wins the match.',
     cards: [
       { id: 't1', color: 'red' as const, value: '7' as const },
@@ -41,8 +41,8 @@ const STEPS = [
     cards: [{ id: 't12', color: 'green' as const, value: '8' as const }],
   },
   {
-    title: '5. Calling “UNO!” & Catch Penalty',
-    body: 'When you are down to 2 cards (about to play your second-to-last) or 1 card, press the bright red UNO! button (or press U on your keyboard). If you forget and an opponent catches you before the next turn, you draw +2 penalty cards!',
+    title: '5. Calling “Last Card!” & Catch Penalty',
+    body: 'When you are down to 2 cards (about to play your second-to-last) or 1 card, press the bright red LAST CARD! button (or press U on your keyboard). If you forget and an opponent catches you before the next turn, you draw +2 penalty cards!',
     cards: [{ id: 't13', color: 'red' as const, value: '1' as const }],
   },
   {

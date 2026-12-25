@@ -63,9 +63,9 @@ export function App() {
     return (
       <div className="min-h-dvh w-full bg-[#092e22] text-white flex flex-col items-center justify-center p-6 text-center">
         <div className="w-16 h-16 rounded-2xl bg-red-600 border-4 border-white flex items-center justify-center font-display font-black text-2xl shadow-2xl mb-5 -rotate-6">
-          UNO
+          KC
         </div>
-        <h1 className="font-display font-bold text-xl mb-1">Loading UNO Lounge & Characters…</h1>
+        <h1 className="font-display font-bold text-xl mb-1">Loading KunalCards Lounge &amp; Characters…</h1>
         <p className="text-xs text-emerald-200/80 mb-5">
           Downloading 3D avatars & animations once so gameplay runs lag-free ({loadProgress.loaded}/{loadProgress.total})
         </p>

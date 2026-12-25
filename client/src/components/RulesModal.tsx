@@ -23,7 +23,7 @@ export const RulesModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <BookOpen className="w-5 h-5" style={{ color: theme.tableAccent }} />
-            <h2 className="font-display font-bold text-xl">Official UNO Rules</h2>
+            <h2 className="font-display font-bold text-xl">Official KunalCards Rules</h2>
           </div>
           <button
             onClick={onClose}
@@ -101,7 +101,7 @@ export const RulesModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               4. How Cards Are Drawn &amp; Returned
             </h3>
             <p>
-              All normal draws, +2/+4 penalties, and “UNO!” catch penalties (+2) are taken from the
+              All normal draws, +2/+4 penalties, and “Last Card!” catch penalties (+2) are taken from the
               top of the <strong>Draw Pile</strong>. If the Draw Pile runs out, the Discard Pile
               (except the top card) is automatically reshuffled into a new Draw Pile. In online
               matches, if a player leaves mid-game, their remaining cards are shuffled back into the
@@ -111,10 +111,10 @@ export const RulesModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
           <div>
             <h3 className="font-bold text-sm mb-1" style={{ color: theme.textPrimary }}>
-              5. Calling “UNO!” &amp; Catching
+              5. Calling “Last Card!” &amp; Catching
             </h3>
             <p>
-              Press <strong>UNO!</strong> when you are down to 1 card (or right before playing your
+              Press <strong>LAST CARD!</strong> when you are down to 1 card (or right before playing your
               second-to-last card). If another player taps <strong>Catch!</strong> before the next
               turn begins, you draw 2 penalty cards!
             </p>

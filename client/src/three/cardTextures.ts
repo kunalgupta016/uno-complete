@@ -209,10 +209,10 @@ export function getCardBackTexture(
   ctx.stroke();
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = '900 44px "Space Grotesk", Arial, sans-serif';
+  ctx.font = '900 48px "Space Grotesk", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('UNO', 0, 2);
+  ctx.fillText('KC', 0, 2);
   ctx.restore();
 
   const tex = new THREE.CanvasTexture(canvas);

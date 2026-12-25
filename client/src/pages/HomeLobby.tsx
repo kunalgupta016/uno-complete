@@ -46,6 +46,7 @@ export const HomeLobby: React.FC<HomeLobbyProps> = ({
     playerName,
     playerAvatar,
     stats,
+    coins,
     themeId,
     cardBackId,
     startSoloGame,
@@ -170,6 +171,16 @@ export const HomeLobby: React.FC<HomeLobbyProps> = ({
             <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
             <span className="hidden sm:inline">Lounge</span>
           </button>
+
+          <button
+            onClick={onOpenCustomize}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs font-extrabold hover:scale-[1.02] transition cursor-pointer"
+            style={{ background: theme.surfacePanel, borderColor: 'rgba(251,191,36,0.45)' }}
+            title="Your Coins — Unlock 3D Rooms & Card Styles"
+          >
+            <span>🪙</span>
+            <span className="text-amber-300">{coins}</span>
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
@@ -249,11 +260,11 @@ export const HomeLobby: React.FC<HomeLobbyProps> = ({
           </div>
 
           <h1 className="font-display font-black text-4xl sm:text-5xl tracking-tight mb-2">
-            UNO <span style={{ color: theme.tableAccent }}>Complete</span>
+            Kunal<span style={{ color: theme.tableAccent }}>Cards</span>
           </h1>
           <p className="text-sm sm:text-base max-w-md mb-4" style={{ color: theme.textMuted }}>
-            Official Mattel rules with Wild +4 challenges, smart AI, single-phone Pass & Play, and
-            cross-mobile Online rooms.
+            108-card classic color-matching tabletop game with +4 challenges, smart AI, single-phone
+            Pass &amp; Play, and cross-mobile Online rooms.
           </p>
 
           <div className="flex flex-wrap justify-center lg:justify-start gap-2 text-[11px] font-semibold opacity-80">
