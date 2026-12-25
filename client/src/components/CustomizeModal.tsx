@@ -1,0 +1,291 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Check, MessageSquare, Music, Volume2, Vibrate, X } from 'lucide-react';
+import { useGameStore } from '../store/useGameStore';
+import { AVATARS, CARD_BACKS, CARD_STYLES, ThemeId, UNO_THEMES } from '../themes/themes';
+import { LOUNGE_ROOMS } from '../three/loungeEnvironmentBuilder';
+import { UnoCard } from './UnoCard';
+
+interface CustomizeModalProps {
+  onClose: () => void;
+}
+
+export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
+  const {
+    playerName,
+    playerAvatar,
+    themeId,
+    loungeId,
+    cardBackId,
+    cardStyleId,
+    soundEnabled,
+    musicEnabled,
+    voiceEnabled,
+    volume,
+    hapticsEnabled,
+    setProfile,
+    setTheme,
+    setLounge,
+    setCardBack,
+    setCardStyle,
+    toggleSound,
+    toggleMusic,
+    toggleVoice,
+    setVolume,
+    toggleHaptics,
+  } = useGameStore();
+
+  const [nameInput, setNameInput] = useState(playerName);
+  const theme = UNO_THEMES[themeId];
+
+  const handleSaveName = () => {
+    setProfile(nameInput.trim() || 'Player 1', playerAvatar);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <motion.div
+        initial={{ scale: 0.94, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl p-6 border shadow-2xl"
+        style={{
+          background: theme.surfacePanel,
+          borderColor: theme.surfaceBorder,
+          color: theme.textPrimary,
+        }}
+      >
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="font-display font-bold text-xl">Tabletop & Profile</h2>
+          <button
+            onClick={() => {
+              handleSaveName();
+              onClose();
+            }}
+            className="p-2 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Player Profile */}
+        <div className="mb-6">
+          <label className="block text-xs uppercase tracking-wider font-bold opacity-70 mb-2">
+            Your Name & Avatar
+          </label>
+          <input
+            type="text"
+            maxLength={18}
+            value={nameInput}
+            onChange={(e) => setNameInput(e.target.value)}
+            onBlur={handleSaveName}
+            className="w-full px-4 py-2.5 rounded-xl bg-black/20 border text-sm font-semibold mb-3 outline-none"
+            style={{ borderColor: theme.surfaceBorder }}
+            placeholder="Enter your name"
+          />
+          <div className="flex flex-wrap gap-2">
+            {AVATARS.map((av) => (
+              <button
+                key={av.id}
+                onClick={() => setProfile(nameInput.trim() || 'Player 1', av.id)}
+                className={`w-10 h-10 rounded-xl text-xl flex items-center justify-center border transition cursor-pointer ${
+                  playerAvatar === av.id ? 'scale-110 ring-2 ring-amber-400' : 'opacity-75 hover:opacity-100'
+                }`}
+                style={{
+                  backgroundColor: 'rgba(255,255,255,0.08)',
+                  borderColor: theme.surfaceBorder,
+                }}
+              >
+                {av.emoji}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 5 Curated Themes */}
+        <div className="mb-6">
+          <label className="block text-xs uppercase tracking-wider font-bold opacity-70 mb-2">
+            Curated Tabletop Themes
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {(Object.keys(UNO_THEMES) as ThemeId[]).map((id) => {
+              const t = UNO_THEMES[id];
+              const selected = themeId === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => setTheme(id)}
+                  className={`flex items-center justify-between p-3 rounded-2xl border text-left transition cursor-pointer ${
+                    selected ? 'ring-2 ring-amber-400' : 'opacity-85 hover:opacity-100'
+                  }`}
+                  style={{ background: t.tableBg, borderColor: t.surfaceBorder, color: t.textPrimary }}
+                >
+                  <div>
+                    <div className="font-display font-bold text-sm">{t.name}</div>
+                    <div className="text-[11px] opacity-75">{t.tagline}</div>
+                  </div>
+                  {selected && <Check className="w-4 h-4 text-amber-400 shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 3D Room Backgrounds */}
+        <div className="mb-6">
+          <label className="block text-xs uppercase tracking-wider font-bold opacity-70 mb-2">
+            3D Room Background
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {LOUNGE_ROOMS.map((room) => {
+              const selected = loungeId === room.id;
+              return (
+                <button
+                  key={room.id}
+                  onClick={() => setLounge(room.id)}
+                  className={`flex items-center justify-between p-3 rounded-2xl border text-left transition cursor-pointer ${
+                    selected ? 'ring-2 ring-amber-400' : 'opacity-85 hover:opacity-100'
+                  }`}
+                  style={{
+                    background: room.previewGrad,
+                    borderColor: theme.surfaceBorder,
+                    color: '#ffffff',
+                  }}
+                >
+                  <div>
+                    <div className="font-display font-bold text-sm">{room.name}</div>
+                    <div className="text-[11px] opacity-80">{room.tagline}</div>
+                  </div>
+                  {selected && <Check className="w-4 h-4 text-amber-300 shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Card Front UI Styles */}
+        <div className="mb-6">
+          <label className="block text-xs uppercase tracking-wider font-bold opacity-70 mb-2">
+            Card Front UI Style
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            {CARD_STYLES.map((st) => {
+              const selected = cardStyleId === st.id;
+              return (
+                <div
+                  key={st.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setCardStyle(st.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setCardStyle(st.id);
+                    }
+                  }}
+                  className={`p-2 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer transition ${
+                    selected ? 'ring-2 ring-amber-400 scale-[1.03]' : 'opacity-80 hover:opacity-100'
+                  }`}
+                  style={{ borderColor: theme.surfaceBorder, backgroundColor: 'rgba(255,255,255,0.06)' }}
+                >
+                  <div className="pointer-events-none">
+                    <UnoCard
+                      card={{ id: `preview_${st.id}`, color: 'red', value: '7' }}
+                      size="xs"
+                      themeId={themeId}
+                      cardStyleId={st.id}
+                    />
+                  </div>
+                  <span className="text-[11px] font-bold text-center leading-tight">{st.name}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Card Backs */}
+        <div className="mb-6">
+          <label className="block text-xs uppercase tracking-wider font-bold opacity-70 mb-2">
+            Card Back Design
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            {CARD_BACKS.map((b) => {
+              const selected = cardBackId === b.id;
+              return (
+                <button
+                  key={b.id}
+                  onClick={() => setCardBack(b.id)}
+                  className={`p-2.5 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer ${
+                    selected ? 'ring-2 ring-amber-400' : 'opacity-80 hover:opacity-100'
+                  }`}
+                  style={{ borderColor: theme.surfaceBorder, backgroundColor: 'rgba(255,255,255,0.06)' }}
+                >
+                  <div
+                    className="w-10 h-14 rounded-lg border-2 border-white flex items-center justify-center shadow"
+                    style={{ backgroundColor: b.primary }}
+                  >
+                    <div
+                      className="w-7 h-4 rounded-full -rotate-12"
+                      style={{ backgroundColor: b.secondary }}
+                    />
+                  </div>
+                  <span className="text-[11px] font-semibold">{b.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Audio, Music & Volume */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={toggleSound}
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer"
+              style={{ borderColor: theme.surfaceBorder, backgroundColor: 'rgba(255,255,255,0.08)' }}
+            >
+              <Volume2 className="w-4 h-4" />
+              SFX: {soundEnabled ? 'ON' : 'OFF'}
+            </button>
+            <button
+              onClick={toggleMusic}
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer"
+              style={{ borderColor: theme.surfaceBorder, backgroundColor: 'rgba(255,255,255,0.08)' }}
+            >
+              <Music className="w-4 h-4" />
+              Music: {musicEnabled ? 'ON' : 'OFF'}
+            </button>
+            <button
+              onClick={toggleVoice}
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer"
+              style={{ borderColor: theme.surfaceBorder, backgroundColor: 'rgba(255,255,255,0.08)' }}
+            >
+              <MessageSquare className="w-4 h-4" />
+              Voice: {voiceEnabled ? 'ON' : 'OFF'}
+            </button>
+            <button
+              onClick={toggleHaptics}
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer"
+              style={{ borderColor: theme.surfaceBorder, backgroundColor: 'rgba(255,255,255,0.08)' }}
+            >
+              <Vibrate className="w-4 h-4" />
+              Haptics: {hapticsEnabled ? 'ON' : 'OFF'}
+            </button>
+          </div>
+          <div className="flex items-center gap-3 px-2">
+            <span className="text-[11px] font-bold opacity-75">Volume</span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={volume}
+              onChange={(e) => setVolume(Number(e.target.value))}
+              className="flex-1 accent-amber-400 cursor-pointer"
+            />
+            <span className="text-[11px] font-mono w-8 text-right">{Math.round(volume * 100)}%</span>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
