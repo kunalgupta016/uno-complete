@@ -503,7 +503,7 @@ export const HomeLobby: React.FC<HomeLobbyProps> = ({
       </main>
 
       <footer className="max-w-5xl w-full mx-auto text-center text-[11px] opacity-60">
-        UNO Complete • Official Mattel Rules • Play Offline or Online
+        KunalUNO • Official Mattel Rules • Play Offline or Online
       </footer>
     </div>
   );

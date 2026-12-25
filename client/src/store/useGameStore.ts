@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { io, Socket } from 'socket.io-client';
+import { createRealtimeClient, RealtimeClient } from '../net/realtimeClient';
 import {
   AIDifficulty,
   callUno,
@@ -156,7 +156,7 @@ interface GameStore {
   exitGame: () => void;
 
   // Online Multiplayer State
-  socket: Socket | null;
+  socket: RealtimeClient | null;
   onlineConnected: boolean;
   onlineLobby: OnlineLobby | null;
   onlineState: SanitizedGameState | null;
@@ -165,7 +165,7 @@ interface GameStore {
   chatMessages: ChatMessage[];
   activeBubbles: Record<string, ChatMessage>;
 
-  connectSocket: () => Socket;
+  connectSocket: () => RealtimeClient;
   createOnlineRoom: (isPublic?: boolean) => Promise<string | null>;
   findPublicMatch: () => Promise<string | null>;
   joinOnlineRoom: (code: string) => Promise<string | null>;
@@ -443,10 +443,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (existing) existing.disconnect();
 
       const serverUrl = import.meta.env.VITE_SERVER_URL || window.location.origin;
-      const socket = io(serverUrl, {
-        transports: ['websocket', 'polling'],
-        reconnection: true,
-      });
+      const socket = createRealtimeClient(serverUrl);
 
       socket.on('connect', () => {
         set({ onlineConnected: true, onlineError: null });

@@ -1,0 +1,12 @@
+{
+  "name": "@uno/worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=esm --platform=neutral --main-fields=module,main --external:cloudflare:workers --outfile=dist/worker.js"
+  },
+  "dependencies": {
+    "@uno/shared": "*"
+  }
+}

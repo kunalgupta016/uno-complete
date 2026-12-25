@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
-        name: 'UNO Complete — Tabletop & Multiplayer',
-        short_name: 'UNO Complete',
+        name: 'KunalUNO — 3D Tabletop & Multiplayer',
+        short_name: 'KunalUNO',
         description:
           'Official Mattel-rules UNO with Solo AI, Pass & Play, Online Multiplayer, and 5 curated tabletop themes.',
         theme_color: '#0b3d2e',
