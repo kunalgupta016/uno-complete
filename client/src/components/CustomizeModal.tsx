@@ -275,11 +275,6 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
                   }`}
                   style={{ borderColor: theme.surfaceBorder, backgroundColor: 'rgba(255,255,255,0.06)' }}
                 >
-                  {!unlocked && (
-                    <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded-full bg-black/70 text-[9px] font-bold text-amber-300 flex items-center gap-0.5">
-                      <Lock className="w-2.5 h-2.5" /> {cost}
-                    </span>
-                  )}
                   <div className="pointer-events-none">
                     <UnoCard
                       card={{ id: `preview_${st.id}`, color: 'red', value: '7' }}
@@ -289,6 +284,11 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
                     />
                   </div>
                   <span className="text-[11px] font-bold text-center leading-tight">{st.name}</span>
+                  {!unlocked && (
+                    <span className="px-2 py-0.5 rounded-full bg-black/55 border border-amber-400/30 text-[10px] font-bold text-amber-300 flex items-center gap-1">
+                      <Lock className="w-2.5 h-2.5" /> {cost}
+                    </span>
+                  )}
                 </div>
               );
             })}
@@ -314,11 +314,6 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
                   }`}
                   style={{ borderColor: theme.surfaceBorder, backgroundColor: 'rgba(255,255,255,0.06)' }}
                 >
-                  {!unlocked && (
-                    <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/70 text-[9px] font-bold text-amber-300 flex items-center gap-0.5">
-                      <Lock className="w-2.5 h-2.5" /> {cost}
-                    </span>
-                  )}
                   <div
                     className="w-10 h-14 rounded-lg border-2 border-white flex items-center justify-center shadow"
                     style={{ backgroundColor: b.primary }}
@@ -329,6 +324,11 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
                     />
                   </div>
                   <span className="text-[11px] font-semibold">{b.name}</span>
+                  {!unlocked && (
+                    <span className="px-2 py-0.5 rounded-full bg-black/55 border border-amber-400/30 text-[10px] font-bold text-amber-300 flex items-center gap-1">
+                      <Lock className="w-2.5 h-2.5" /> {cost}
+                    </span>
+                  )}
                 </button>
               );
             })}
