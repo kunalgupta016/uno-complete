@@ -10,6 +10,7 @@
   "dependencies": {
     "@types/three": "^0.188.0",
     "@uno/shared": "*",
+    "@vercel/analytics": "^2.0.1",
     "canvas-confetti": "^1.9.3",
     "framer-motion": "^12.4.7",
     "lucide-react": "^0.475.0",
