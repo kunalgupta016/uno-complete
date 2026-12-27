@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect, useState } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { useGameStore } from './store/useGameStore';
 import { HomeLobby } from './pages/HomeLobby';
 import { OnlineLobby } from './components/OnlineLobby';
@@ -87,6 +88,7 @@ export function App() {
 
   return (
     <>
+      <SpeedInsights />
       {screen === 'home' && (
         <HomeLobby
           onOpenCustomize={() => setShowCustomize(true)}
