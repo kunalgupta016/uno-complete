@@ -15,28 +15,28 @@ interface TrackConfig {
 const TRACK_CONFIGS: Partial<Record<MusicScene, TrackConfig>> = {
   // 1. Main Lobby: Smooth noir piano & upright bass lounge (Night on the Docks - Piano)
   lobby: {
-    url: '/audio/lobby.mp3',
+    url: `${import.meta.env.BASE_URL}audio/lobby.mp3`,
     loop: true,
     duckInGameplay: false,
     baseScale: 0.42,
   },
   // 2. Gameplay: Monte Carlo / Bond-style double bass, muted trumpet & strings (Covert Affair)
   gameplay: {
-    url: '/audio/gameplay.mp3',
+    url: `${import.meta.env.BASE_URL}audio/gameplay.mp3`,
     loop: true,
     duckInGameplay: true,
     baseScale: 0.38,
   },
   // 3. Final Round: Cinematic suspenseful strings & noir tension (Dances and Dames)
   final_round: {
-    url: '/audio/final_round.mp3',
+    url: `${import.meta.env.BASE_URL}audio/final_round.mp3`,
     loop: true,
     duckInGameplay: true,
     baseScale: 0.44,
   },
   // 4. Victory: Triumphant orchestral brass & strings celebration (Fanfare for Space)
   victory: {
-    url: '/audio/victory.mp3',
+    url: `${import.meta.env.BASE_URL}audio/victory.mp3`,
     loop: false,
     duckInGameplay: false,
     baseScale: 0.45,

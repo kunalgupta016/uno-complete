@@ -32,7 +32,7 @@ export const HUMAN_CHARACTERS: HumanCharacterInfo[] = [
     gender: 'female',
     title: 'Creative Strategist',
     personality: 'Warm, sharp & always reads the table',
-    url: '/models/humans/maya.glb',
+    url: `${import.meta.env.BASE_URL}models/humans/maya.glb`,
     accentHex: '#ec4899',
   },
   {
@@ -41,7 +41,7 @@ export const HUMAN_CHARACTERS: HumanCharacterInfo[] = [
     gender: 'male',
     title: 'Cool Tactician',
     personality: 'Calm, observant & loves Reverse timing',
-    url: '/models/humans/alex.glb',
+    url: `${import.meta.env.BASE_URL}models/humans/alex.glb`,
     accentHex: '#2563eb',
   },
   {
@@ -50,7 +50,7 @@ export const HUMAN_CHARACTERS: HumanCharacterInfo[] = [
     gender: 'male',
     title: 'Bold Challenger',
     personality: 'Energetic & never backs down from +4',
-    url: '/models/humans/leo.glb',
+    url: `${import.meta.env.BASE_URL}models/humans/leo.glb`,
     accentHex: '#16a34a',
   },
   {
@@ -59,7 +59,7 @@ export const HUMAN_CHARACTERS: HumanCharacterInfo[] = [
     gender: 'male',
     title: 'Wildcard Ace',
     personality: 'Expressive, playful & saves Wilds for last',
-    url: '/models/humans/zoe.glb',
+    url: `${import.meta.env.BASE_URL}models/humans/zoe.glb`,
     accentHex: '#d97706',
   },
 ];
@@ -74,7 +74,7 @@ export function normalizeHumanId(id?: string): CharacterModelId {
 }
 
 const dracoLoader = new DRACOLoader();
-dracoLoader.setDecoderPath('/draco/');
+dracoLoader.setDecoderPath(`${import.meta.env.BASE_URL}draco/`);
 
 const loader = new GLTFLoader();
 loader.setDRACOLoader(dracoLoader);
@@ -104,9 +104,9 @@ const SEATED_CONTROLLED_BONE_REGEX =
 export function loadSharedHumanAnimations(): Promise<Map<string, THREE.AnimationClip>> {
   if (sharedClipsPromise) return sharedClipsPromise;
   sharedClipsPromise = Promise.all([
-    loadGltfCached('/models/humans/rpm_animations.glb'),
-    loadGltfCached('/models/humans/f_idle.glb'),
-    loadGltfCached('/models/humans/m_idle.glb'),
+    loadGltfCached(`${import.meta.env.BASE_URL}models/humans/rpm_animations.glb`),
+    loadGltfCached(`${import.meta.env.BASE_URL}models/humans/f_idle.glb`),
+    loadGltfCached(`${import.meta.env.BASE_URL}models/humans/m_idle.glb`),
   ]).then(([pack, fIdle, mIdle]) => {
     const map = new Map<string, THREE.AnimationClip>();
     for (const clip of [...pack.animations, ...fIdle.animations, ...mIdle.animations]) {

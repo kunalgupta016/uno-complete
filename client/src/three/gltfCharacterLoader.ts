@@ -28,7 +28,7 @@ export const CHARACTER_MODELS: CharacterModelInfo[] = [
     name: 'Lyra (Rogue)',
     title: 'Quick-Witted Strategist',
     personality: 'Sharp, agile & always ready with a Reverse',
-    url: '/models/Rogue.glb',
+    url: `${import.meta.env.BASE_URL}models/Rogue.glb`,
     accentHex: '#16a34a',
   },
   {
@@ -36,7 +36,7 @@ export const CHARACTER_MODELS: CharacterModelInfo[] = [
     name: 'Sir Gareth (Knight)',
     title: 'Armored Champion',
     personality: 'Stoic, fearless & loves challenging +4 bluffs',
-    url: '/models/Knight.glb',
+    url: `${import.meta.env.BASE_URL}models/Knight.glb`,
     accentHex: '#2563eb',
   },
   {
@@ -44,7 +44,7 @@ export const CHARACTER_MODELS: CharacterModelInfo[] = [
     name: 'Alden (Mage)',
     title: 'Arcane Tactician',
     personality: 'Calculating & saves Wild cards for the finale',
-    url: '/models/Mage.glb',
+    url: `${import.meta.env.BASE_URL}models/Mage.glb`,
     accentHex: '#7c3aed',
   },
   {
@@ -52,7 +52,7 @@ export const CHARACTER_MODELS: CharacterModelInfo[] = [
     name: 'Bram (Barbarian)',
     title: 'Bold Challenger',
     personality: 'Loud, expressive & slams Draw Twos',
-    url: '/models/Barbarian.glb',
+    url: `${import.meta.env.BASE_URL}models/Barbarian.glb`,
     accentHex: '#dc2626',
   },
 ];
