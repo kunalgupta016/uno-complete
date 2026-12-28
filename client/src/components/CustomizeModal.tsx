@@ -24,7 +24,9 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
     soundEnabled,
     musicEnabled,
     voiceEnabled,
-    volume,
+    sfxVolume,
+    musicVolume,
+    audioMode,
     hapticsEnabled,
     setProfile,
     addCoins,
@@ -36,7 +38,9 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
     toggleSound,
     toggleMusic,
     toggleVoice,
-    setVolume,
+    setSfxVolume,
+    setMusicVolume,
+    setAudioMode,
     toggleHaptics,
   } = useGameStore();
 
@@ -335,8 +339,33 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
           </div>
         </div>
 
-        {/* Audio, Music & Volume */}
-        <div className="space-y-3">
+        {/* Audio Settings Panel */}
+        <div className="space-y-3 pt-2 border-t border-white/10">
+          <label className="block text-xs uppercase tracking-wider font-bold opacity-70">
+            Audio Lounge Settings
+          </label>
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                { id: 'cozy', label: 'Cozy', desc: 'Warm Jazz + SFX' },
+                { id: 'competitive', label: 'Competitive', desc: 'Low Music + Crisp SFX' },
+                { id: 'silent', label: 'Silent', desc: 'All Muted' },
+              ] as const
+            ).map((m) => (
+              <button
+                key={m.id}
+                onClick={() => setAudioMode(m.id)}
+                className={`p-2 rounded-xl border text-left transition cursor-pointer ${
+                  audioMode === m.id ? 'ring-2 ring-amber-400 bg-white/10' : 'opacity-75 hover:opacity-100'
+                }`}
+                style={{ borderColor: theme.surfaceBorder }}
+              >
+                <div className="text-xs font-extrabold">{m.label}</div>
+                <div className="text-[10px] opacity-70 leading-tight">{m.desc}</div>
+              </button>
+            ))}
+          </div>
+
           <div className="flex flex-wrap gap-2">
             <button
               onClick={toggleSound}
@@ -371,18 +400,38 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ onClose }) => {
               Haptics: {hapticsEnabled ? 'ON' : 'OFF'}
             </button>
           </div>
-          <div className="flex items-center gap-3 px-2">
-            <span className="text-[11px] font-bold opacity-75">Volume</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={volume}
-              onChange={(e) => setVolume(Number(e.target.value))}
-              className="flex-1 accent-amber-400 cursor-pointer"
-            />
-            <span className="text-[11px] font-mono w-8 text-right">{Math.round(volume * 100)}%</span>
+
+          <div className="space-y-2 px-1">
+            <div className="flex items-center gap-3">
+              <span className="text-[11px] font-bold opacity-75 w-20">Music Vol</span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={musicVolume}
+                onChange={(e) => setMusicVolume(Number(e.target.value))}
+                className="flex-1 accent-amber-400 cursor-pointer"
+              />
+              <span className="text-[11px] font-mono w-9 text-right">
+                {Math.round(musicVolume * 100)}%
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-[11px] font-bold opacity-75 w-20">SFX Vol</span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={sfxVolume}
+                onChange={(e) => setSfxVolume(Number(e.target.value))}
+                className="flex-1 accent-amber-400 cursor-pointer"
+              />
+              <span className="text-[11px] font-mono w-9 text-right">
+                {Math.round(sfxVolume * 100)}%
+              </span>
+            </div>
           </div>
         </div>
       </motion.div>

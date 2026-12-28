@@ -148,7 +148,8 @@ export async function getOrCreateSeatedHuman(
   const norm = normalizeHumanId(modelId);
   const pooled = prebuiltSeatedPool.get(norm);
   if (pooled && !pooled.root.parent) {
-    // Reset to clean idle state before handing to TableScene3D
+    // Claim synchronously before any await so two players with the same modelId never share one instance
+    prebuiltSeatedPool.delete(norm);
     attachCardToHumanHand(pooled, null);
     pooled.cardFanGroup.clear();
     pooled.phaseOffset = seed * 1.25;
@@ -156,6 +157,15 @@ export async function getOrCreateSeatedHuman(
     return pooled;
   }
   return createHumanCharacterInstance(norm, { seated: true, seed });
+}
+
+export function releaseSeatedHuman(inst: HumanCharacterInstance) {
+  attachCardToHumanHand(inst, null);
+  inst.cardFanGroup.clear();
+  if (inst.root.parent) inst.root.parent.remove(inst.root);
+  if (!prebuiltSeatedPool.has(inst.id)) {
+    prebuiltSeatedPool.set(inst.id, inst);
+  }
 }
 
 export async function preloadAllGameAssets(

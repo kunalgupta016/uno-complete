@@ -66,6 +66,7 @@ describe('Official UNO Rules', () => {
     const state: GameState = {
       ...base,
       phase: 'playing',
+      direction: 1,
       currentPlayerIndex: 0,
       activeColor: 'red',
       discardPile: [topCard],
@@ -86,6 +87,7 @@ describe('Official UNO Rules', () => {
     const state: GameState = {
       ...base,
       phase: 'playing',
+      direction: 1,
       currentPlayerIndex: 0,
       activeColor: 'red',
       discardPile: [{ id: 'top', color: 'red', value: '2' }],
@@ -158,6 +160,7 @@ describe('Official UNO Rules', () => {
     const state: GameState = {
       ...base,
       phase: 'playing',
+      direction: 1,
       currentPlayerIndex: 0,
       activeColor: 'red',
       drawPile: [],
@@ -257,6 +260,7 @@ describe('Official UNO Rules', () => {
     const state: GameState = {
       ...base,
       phase: 'playing',
+      direction: 1,
       currentPlayerIndex: 0,
       activeColor: 'red',
       drawPile: [playableDrawn],
@@ -290,6 +294,7 @@ describe('Official UNO Rules', () => {
     const state: GameState = {
       ...base,
       phase: 'playing',
+      direction: 1,
       currentPlayerIndex: 0,
       activeColor: 'red',
       discardPile: [{ id: 'top', color: 'red', value: '1' }],

@@ -26,7 +26,7 @@ import {
 } from '@uno/shared';
 import { CardBackId, CardStyleId, ThemeId } from '../themes/themes';
 import { LoungeRoomId } from '../three/loungeEnvironmentBuilder';
-import { soundEngine } from '../audio/soundEngine';
+import { AudioMode, soundEngine } from '../audio/soundEngine';
 import { signalGameplayStart, signalGameplayStop, signalHappyTime } from '../ads/adManager';
 import { PRESET_BOT_CHARACTERS } from '../three/characterBuilder';
 
@@ -119,6 +119,9 @@ interface GameStore {
   musicEnabled: boolean;
   voiceEnabled: boolean;
   volume: number;
+  sfxVolume: number;
+  musicVolume: number;
+  audioMode: AudioMode;
   hapticsEnabled: boolean;
   aiSpeed: 'relaxed' | 'normal' | 'fast';
   showHints: boolean;
@@ -136,6 +139,9 @@ interface GameStore {
   toggleMusic: () => void;
   toggleVoice: () => void;
   setVolume: (v: number) => void;
+  setSfxVolume: (v: number) => void;
+  setMusicVolume: (v: number) => void;
+  setAudioMode: (mode: AudioMode) => void;
   toggleHaptics: () => void;
   setAiSpeed: (speed: 'relaxed' | 'normal' | 'fast') => void;
   toggleHints: () => void;
@@ -290,10 +296,35 @@ export const useGameStore = create<GameStore>((set, get) => {
     loungeId: (localStorage.getItem('uno_lounge_id') as LoungeRoomId) || 'cozy-lounge',
     cardBackId: (localStorage.getItem('uno_card_back') as CardBackId) || 'classic-oval',
     cardStyleId: (localStorage.getItem('uno_card_style') as CardStyleId) || 'classic-oval',
-    soundEnabled: localStorage.getItem('uno_sound') !== 'false',
-    musicEnabled: false,
-    voiceEnabled: localStorage.getItem('uno_voice') !== 'false',
-    volume: Number(localStorage.getItem('uno_volume') ?? 0.8),
+    ...(() => {
+      const defaults = {
+        audioMode: 'cozy' as AudioMode,
+        soundEnabled: localStorage.getItem('uno_sound') !== 'false',
+        musicEnabled: true,
+        voiceEnabled: localStorage.getItem('uno_voice') !== 'false',
+        sfxVolume: Number(localStorage.getItem('uno_volume') ?? 0.8),
+        musicVolume: 0.55,
+      };
+      try {
+        const raw = localStorage.getItem('kunalcards_audio_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          Object.assign(defaults, parsed);
+        }
+      } catch {
+        // Ignore parse error
+      }
+      soundEngine.enabled = defaults.soundEnabled;
+      soundEngine.musicEnabled = defaults.musicEnabled;
+      soundEngine.voiceEnabled = defaults.voiceEnabled;
+      soundEngine.sfxVolume = defaults.sfxVolume;
+      soundEngine.musicVolume = defaults.musicVolume;
+      soundEngine.audioMode = defaults.audioMode;
+      return {
+        ...defaults,
+        volume: defaults.sfxVolume,
+      };
+    })(),
     hapticsEnabled: localStorage.getItem('uno_haptics') !== 'false',
     aiSpeed: (localStorage.getItem('uno_ai_speed') as 'relaxed' | 'normal' | 'fast') || 'normal',
     showHints: localStorage.getItem('uno_show_hints') !== 'false',
@@ -357,26 +388,113 @@ export const useGameStore = create<GameStore>((set, get) => {
     },
     toggleSound: () => {
       const next = !get().soundEnabled;
-      soundEngine.enabled = next;
-      localStorage.setItem('uno_sound', String(next));
+      soundEngine.setSfxEnabled(next);
+      const st = get();
+      localStorage.setItem(
+        'kunalcards_audio_v1',
+        JSON.stringify({
+          audioMode: st.audioMode,
+          soundEnabled: next,
+          musicEnabled: st.musicEnabled,
+          voiceEnabled: st.voiceEnabled,
+          sfxVolume: st.sfxVolume,
+          musicVolume: st.musicVolume,
+        })
+      );
       set({ soundEnabled: next });
     },
     toggleMusic: () => {
       const next = !get().musicEnabled;
-      if (next) soundEngine.startMusic();
-      else soundEngine.stopMusic();
+      soundEngine.setMusicEnabled(next);
+      const st = get();
+      localStorage.setItem(
+        'kunalcards_audio_v1',
+        JSON.stringify({
+          audioMode: st.audioMode,
+          soundEnabled: st.soundEnabled,
+          musicEnabled: next,
+          voiceEnabled: st.voiceEnabled,
+          sfxVolume: st.sfxVolume,
+          musicVolume: st.musicVolume,
+        })
+      );
       set({ musicEnabled: next });
     },
     toggleVoice: () => {
       const next = !get().voiceEnabled;
       soundEngine.voiceEnabled = next;
-      localStorage.setItem('uno_voice', String(next));
+      const st = get();
+      localStorage.setItem(
+        'kunalcards_audio_v1',
+        JSON.stringify({
+          audioMode: st.audioMode,
+          soundEnabled: st.soundEnabled,
+          musicEnabled: st.musicEnabled,
+          voiceEnabled: next,
+          sfxVolume: st.sfxVolume,
+          musicVolume: st.musicVolume,
+        })
+      );
       set({ voiceEnabled: next });
     },
     setVolume: (volume) => {
-      soundEngine.setVolume(volume);
-      localStorage.setItem('uno_volume', String(volume));
-      set({ volume });
+      get().setSfxVolume(volume);
+    },
+    setSfxVolume: (sfxVolume) => {
+      const clamped = Math.max(0, Math.min(1, sfxVolume));
+      soundEngine.setSfxVolume(clamped);
+      const st = get();
+      localStorage.setItem(
+        'kunalcards_audio_v1',
+        JSON.stringify({
+          audioMode: st.audioMode,
+          soundEnabled: st.soundEnabled,
+          musicEnabled: st.musicEnabled,
+          voiceEnabled: st.voiceEnabled,
+          sfxVolume: clamped,
+          musicVolume: st.musicVolume,
+        })
+      );
+      set({ sfxVolume: clamped, volume: clamped });
+    },
+    setMusicVolume: (musicVolume) => {
+      const clamped = Math.max(0, Math.min(1, musicVolume));
+      soundEngine.setMusicVolume(clamped);
+      const st = get();
+      localStorage.setItem(
+        'kunalcards_audio_v1',
+        JSON.stringify({
+          audioMode: st.audioMode,
+          soundEnabled: st.soundEnabled,
+          musicEnabled: st.musicEnabled,
+          voiceEnabled: st.voiceEnabled,
+          sfxVolume: st.sfxVolume,
+          musicVolume: clamped,
+        })
+      );
+      set({ musicVolume: clamped });
+    },
+    setAudioMode: (audioMode) => {
+      const presets: Record<
+        AudioMode,
+        { soundEnabled: boolean; musicEnabled: boolean; voiceEnabled: boolean; sfxVolume: number; musicVolume: number }
+      > = {
+        cozy: { soundEnabled: true, musicEnabled: true, voiceEnabled: true, sfxVolume: 0.8, musicVolume: 0.55 },
+        competitive: { soundEnabled: true, musicEnabled: true, voiceEnabled: true, sfxVolume: 1.0, musicVolume: 0.22 },
+        silent: { soundEnabled: false, musicEnabled: false, voiceEnabled: false, sfxVolume: 0, musicVolume: 0 },
+      };
+      const p = presets[audioMode];
+      soundEngine.audioMode = audioMode;
+      soundEngine.setSfxEnabled(p.soundEnabled);
+      soundEngine.setMusicEnabled(p.musicEnabled);
+      soundEngine.voiceEnabled = p.voiceEnabled;
+      soundEngine.setSfxVolume(p.sfxVolume);
+      soundEngine.setMusicVolume(p.musicVolume);
+      localStorage.setItem(
+        'kunalcards_audio_v1',
+        JSON.stringify({ audioMode, ...p })
+      );
+      set({ audioMode, ...p, volume: p.sfxVolume });
     },
     toggleHaptics: () => {
       const next = !get().hapticsEnabled;
@@ -403,6 +521,7 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     startSoloGame: (botCount, difficulty, rules) => {
       signalGameplayStart();
+      soundEngine.playShuffle();
       clearLocalAI();
       const { playerId, playerName, playerAvatar, character } = get();
       const botAvatars = ['owl', 'cat', 'dragon', 'panda', 'robot'];
@@ -445,6 +564,7 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     startPassAndPlay: (players, rules) => {
       signalGameplayStart();
+      soundEngine.playShuffle();
       clearLocalAI();
       const setups: PlayerSetup[] = players.map((p, idx) => ({
         id: `local_p_${idx + 1}`,
@@ -547,6 +667,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       });
 
       socket.on('emote_event', (evt: EmoteBubble) => {
+        soundEngine.playReaction(evt.emote);
         set((st) => ({ emotes: [...st.emotes.slice(-6), evt] }));
         setTimeout(() => {
           set((st) => ({ emotes: st.emotes.filter((e) => e.id !== evt.id) }));
@@ -554,6 +675,9 @@ export const useGameStore = create<GameStore>((set, get) => {
       });
 
       socket.on('chat_message', (msg: ChatMessage) => {
+        if (msg.playerId !== get().playerId) {
+          soundEngine.playNotification();
+        }
         set((st) => ({
           chatMessages: [...st.chatMessages.slice(-49), msg],
           activeBubbles: { ...st.activeBubbles, [msg.playerId]: msg },

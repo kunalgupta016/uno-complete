@@ -7,6 +7,7 @@ import { CustomizeModal } from './components/CustomizeModal';
 import { RulesModal } from './components/RulesModal';
 import { TutorialModal } from './components/TutorialModal';
 import { preloadAllGameAssets } from './three/rpmCharacterLoader';
+import { MusicScene, soundEngine } from './audio/soundEngine';
 
 const CharacterStudio3D = React.lazy(() =>
   import('./components/CharacterStudio3D').then((m) => ({ default: m.CharacterStudio3D }))
@@ -19,7 +20,7 @@ const LoungePreviewModal = React.lazy(() =>
 );
 
 export function App() {
-  const { screen, joinOnlineRoom } = useGameStore();
+  const { screen, joinOnlineRoom, localGame, onlineState, playerId } = useGameStore();
   const [showCustomize, setShowCustomize] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
@@ -46,6 +47,54 @@ export function App() {
 
     return () => clearTimeout(fallback);
   }, []);
+
+  // Unlock Web Audio cleanly on first user gesture & respect tab visibility
+  useEffect(() => {
+    const unlock = () => {
+      soundEngine.unlockFromGesture();
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock, { passive: true });
+
+    const onVisibility = () => {
+      soundEngine.setPausedForVisibility(document.hidden);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
+  // Adaptive music state machine (Lobby -> Gameplay -> Final Round -> Victory/Defeat)
+  useEffect(() => {
+    let target: MusicScene = 'lobby';
+    if (screen === 'game') {
+      const activeGame = onlineState ?? localGame;
+      if (activeGame) {
+        if (activeGame.phase === 'round_over' || activeGame.phase === 'match_over') {
+          const viewerId = onlineState ? playerId : activeGame.players[0]?.id;
+          target = activeGame.roundWinnerId === viewerId ? 'victory' : 'defeat';
+        } else {
+          const hasLowCards = activeGame.players.some((p) => {
+            const count = 'cardCount' in p ? p.cardCount : p.hand.length;
+            return count <= 2;
+          });
+          target =
+            hasLowCards || activeGame.phase === 'wild4_challenge'
+              ? 'final_round'
+              : 'gameplay';
+        }
+      } else {
+        target = 'gameplay';
+      }
+    }
+    soundEngine.setMusicScene(target);
+  }, [screen, localGame, onlineState, playerId]);
 
   // Support joining directly via ?room=XXXXXX invite link / QR scan
   useEffect(() => {

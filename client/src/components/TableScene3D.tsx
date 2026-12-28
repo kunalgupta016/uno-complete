@@ -9,6 +9,7 @@ import {
   normalizeHumanId,
   playHumanAnim,
   preloadHumanCharacter,
+  releaseSeatedHuman,
   updateHumanCharacter,
 } from '../three/rpmCharacterLoader';
 import {
@@ -587,13 +588,13 @@ export const TableScene3D: React.FC<TableScene3DProps> = ({
       window.removeEventListener('resize', handleResize);
       renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
 
-      // Clear pending character action timers & detach pooled characters/cached room cleanly
+      // Clear pending character action timers & release pooled characters/cached room cleanly
       for (const inst of objsRef.characters.values()) {
         if (inst.actionTimeoutId !== null) {
           window.clearTimeout(inst.actionTimeoutId);
           inst.actionTimeoutId = null;
         }
-        if (inst.root.parent) inst.root.parent.remove(inst.root);
+        releaseSeatedHuman(inst);
       }
       if (objsRef.activeLoungeGroup && objsRef.activeLoungeGroup.parent) {
         objsRef.activeLoungeGroup.parent.remove(objsRef.activeLoungeGroup);

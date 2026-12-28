@@ -142,6 +142,15 @@ export const GameTable: React.FC<GameTableProps> = ({
 
   const state = getActiveViewState();
   const theme = UNO_THEMES[themeId];
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 640
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const [pendingWildCard, setPendingWildCard] = useState<Card | null>(null);
   const [reasonToast, setReasonToast] = useState<string | null>(null);
@@ -907,10 +916,10 @@ export const GameTable: React.FC<GameTableProps> = ({
             <span className="text-[11px] opacity-75">• {viewer.score} pts</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={handleDrawClick}
-              className="px-3.5 py-2 rounded-full border backdrop-blur-md font-display font-bold text-xs cursor-pointer"
+              className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full border backdrop-blur-md font-display font-bold text-[11px] sm:text-xs cursor-pointer"
               style={{ background: theme.surfacePanel, borderColor: theme.surfaceBorder }}
             >
               Draw ({state.drawPileCount})
@@ -919,27 +928,34 @@ export const GameTable: React.FC<GameTableProps> = ({
               onClick={actionCallUno}
               disabled={!canCallUno}
               title="Call Last Card! (Keyboard: U)"
-              className={`px-6 py-2.5 rounded-full font-display font-black text-sm sm:text-base tracking-wider shadow-xl border-2 transition cursor-pointer ${
+              className={`px-3.5 py-1.5 sm:px-6 sm:py-2.5 rounded-full font-display font-black text-xs sm:text-base tracking-wider shadow-xl border-2 transition cursor-pointer ${
                 canCallUno
                   ? 'bg-gradient-to-r from-red-600 via-red-500 to-amber-500 border-white text-white animate-pulse scale-105 hover:scale-110'
                   : 'bg-red-950/60 border-red-500/40 text-red-200/60 cursor-not-allowed'
               }`}
             >
-              LAST CARD! {canCallUno ? '(Press U)' : ''}
+              LAST CARD! {canCallUno && !isMobile ? '(Press U)' : ''}
             </button>
           </div>
         </div>
 
-        <div className="w-full max-w-5xl overflow-x-auto hand-scroll pb-2 pt-4 px-4 flex justify-start sm:justify-center pointer-events-auto">
+        <div className="w-full max-w-5xl overflow-x-auto hand-scroll pb-1.5 sm:pb-2 pt-2 sm:pt-4 px-2 sm:px-4 flex justify-start sm:justify-center pointer-events-auto">
           <div
             className={`flex items-end mx-auto ${
-              myHand.length > 9 ? '-space-x-3 sm:-space-x-2' : 'gap-1.5 sm:gap-2'
+              isMobile
+                ? myHand.length > 5
+                  ? '-space-x-2'
+                  : 'gap-1'
+                : myHand.length > 9
+                ? '-space-x-3 sm:-space-x-2'
+                : 'gap-1.5 sm:gap-2'
             }`}
           >
             {myHand.map((card, index) => {
               const playable = checkPlayable(card);
               const mid = (myHand.length - 1) / 2;
-              const fanRot = myHand.length > 4 ? (index - mid) * 1.1 : 0;
+              const fanRot = myHand.length > 4 ? (index - mid) * (isMobile ? 0.7 : 1.1) : 0;
+              const cardSize = isMobile ? (myHand.length > 8 ? 'xs' : 'sm') : 'md';
               return (
                 <div
                   key={card.id}
@@ -948,7 +964,7 @@ export const GameTable: React.FC<GameTableProps> = ({
                 >
                   <UnoCard
                     card={card}
-                    size="md"
+                    size={cardSize}
                     themeId={themeId}
                     playable={playable}
                     disabled={!playable}
