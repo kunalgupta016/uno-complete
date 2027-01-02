@@ -718,8 +718,8 @@ export const GameTable: React.FC<GameTableProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Center Floating Alerts (Color Change Banner, Catch UNO, Error Toast) */}
-      <div className="relative z-20 flex flex-col items-center gap-1.5 px-4 pointer-events-none">
+      {/* Upper-Center Floating Alerts (never blocks the center 3D discard pile!) */}
+      <div className="fixed top-36 sm:top-20 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 px-3 w-full max-w-md pointer-events-none">
         <AnimatePresence>
           {colorBanner && (
             <motion.div
