@@ -109,6 +109,7 @@ const FELT_COLORS: Record<
 };
 
 const CAM_POS_TABLE = new THREE.Vector3(0, 4.95, 5.5);
+const CAM_POS_TABLE_PORTRAIT = new THREE.Vector3(0, 6.25, 7.35);
 const CAM_POS_SEAT = new THREE.Vector3(0.85, 3.05, 5.1);
 const CAM_POS_TOP = new THREE.Vector3(0, 6.9, 3.0);
 const CAM_LOOK_AT = new THREE.Vector3(0, 0.85, -0.25);
@@ -244,13 +245,19 @@ export const TableScene3D: React.FC<TableScene3DProps> = ({
     scene.background = new THREE.Color(roomInfo.bgHex);
     scene.fog = new THREE.FogExp2(roomInfo.bgHex, 0.018);
 
+    const initAspect = container.clientWidth / Math.max(1, container.clientHeight);
+    const getResponsiveFov = (asp: number) => (asp < 0.6 ? 64 : asp < 0.85 ? 55 : 44);
     const camera = new THREE.PerspectiveCamera(
-      44,
-      container.clientWidth / Math.max(1, container.clientHeight),
+      getResponsiveFov(initAspect),
+      initAspect,
       0.1,
       50
     );
-    camera.position.set(0, 4.85, 5.35);
+    if (initAspect < 0.85) {
+      camera.position.copy(CAM_POS_TABLE_PORTRAIT);
+    } else {
+      camera.position.set(0, 4.85, 5.35);
+    }
     camera.lookAt(CAM_LOOK_AT);
 
     const renderer = new THREE.WebGLRenderer({
@@ -429,7 +436,9 @@ export const TableScene3D: React.FC<TableScene3DProps> = ({
 
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
+      const asp = container.clientWidth / Math.max(1, container.clientHeight);
+      camera.aspect = asp;
+      camera.fov = getResponsiveFov(asp);
       camera.updateProjectionMatrix();
       renderer.setSize(container.clientWidth, container.clientHeight);
     };
@@ -462,6 +471,8 @@ export const TableScene3D: React.FC<TableScene3DProps> = ({
           ? CAM_POS_TOP
           : preset === 'seat'
           ? CAM_POS_SEAT
+          : camera.aspect < 0.85
+          ? CAM_POS_TABLE_PORTRAIT
           : CAM_POS_TABLE;
       camera.position.lerp(targetCamPos, Math.min(1, dt * 4.5));
       camera.lookAt(CAM_LOOK_AT);

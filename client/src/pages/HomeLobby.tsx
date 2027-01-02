@@ -131,32 +131,32 @@ export const HomeLobby: React.FC<HomeLobbyProps> = ({
     >
       {/* Top Bar */}
       <header className="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <button
             onClick={onOpenCustomize}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-full border backdrop-blur-md hover:scale-[1.02] transition cursor-pointer"
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full border backdrop-blur-md hover:scale-[1.02] transition cursor-pointer"
             style={{ background: theme.surfacePanel, borderColor: theme.surfaceBorder }}
           >
-            <span className="text-xl leading-none">{getAvatarEmoji(playerAvatar)}</span>
+            <span className="text-lg sm:text-xl leading-none">{getAvatarEmoji(playerAvatar)}</span>
             <div className="text-left">
-              <div className="text-xs font-bold leading-tight">{playerName}</div>
-              <div className="text-[10px] opacity-70">{stats.wins}W • {stats.gamesPlayed}G</div>
+              <div className="text-[11px] sm:text-xs font-bold leading-tight whitespace-nowrap">{playerName}</div>
+              <div className="text-[9px] sm:text-[10px] opacity-70 whitespace-nowrap">{stats.wins}W • {stats.gamesPlayed}G</div>
             </div>
-            <Palette className="w-3.5 h-3.5 ml-1 opacity-75" />
+            <Palette className="w-3.5 h-3.5 ml-0.5 opacity-75" />
           </button>
 
           <button
             onClick={onOpenCharacterStudio}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-bold backdrop-blur-md hover:scale-[1.02] transition cursor-pointer"
+            className="flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full border text-[11px] sm:text-xs font-bold backdrop-blur-md hover:scale-[1.02] transition cursor-pointer whitespace-nowrap"
             style={{ background: theme.surfacePanel, borderColor: theme.tableAccent }}
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>3D Character</span>
+            <span>3D Avatar</span>
           </button>
 
           <button
             onClick={onOpenShowcase}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs font-bold hover:scale-[1.02] transition cursor-pointer"
+            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full border text-[11px] sm:text-xs font-bold hover:scale-[1.02] transition cursor-pointer"
             style={{ background: theme.surfacePanel, borderColor: theme.surfaceBorder }}
           >
             <Users className="w-3.5 h-3.5" />
@@ -165,7 +165,7 @@ export const HomeLobby: React.FC<HomeLobbyProps> = ({
 
           <button
             onClick={onOpenLoungePreview}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs font-bold hover:scale-[1.02] transition cursor-pointer"
+            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full border text-[11px] sm:text-xs font-bold hover:scale-[1.02] transition cursor-pointer"
             style={{ background: theme.surfacePanel, borderColor: theme.surfaceBorder }}
           >
             <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
@@ -174,7 +174,7 @@ export const HomeLobby: React.FC<HomeLobbyProps> = ({
 
           <button
             onClick={onOpenCustomize}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs font-extrabold hover:scale-[1.02] transition cursor-pointer"
+            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full border text-[11px] sm:text-xs font-extrabold hover:scale-[1.02] transition cursor-pointer whitespace-nowrap"
             style={{ background: theme.surfacePanel, borderColor: 'rgba(251,191,36,0.45)' }}
             title="Your Coins — Unlock 3D Rooms & Card Styles"
           >
@@ -183,7 +183,7 @@ export const HomeLobby: React.FC<HomeLobbyProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {!isStandalone && (
             <button
               onClick={handleInstallClick}

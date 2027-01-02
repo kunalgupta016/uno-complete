@@ -142,12 +142,16 @@ export const GameTable: React.FC<GameTableProps> = ({
 
   const state = getActiveViewState();
   const theme = UNO_THEMES[themeId];
-  const [isMobile, setIsMobile] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth < 640
-  );
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    h: typeof window !== 'undefined' ? window.innerHeight : 800,
+  }));
+  const isMobile = viewport.w < 640;
+  const isShortLandscape = viewport.h < 500;
 
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 640);
+    const onResize = () =>
+      setViewport({ w: window.innerWidth, h: window.innerHeight });
     window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -511,7 +515,7 @@ export const GameTable: React.FC<GameTableProps> = ({
           </div>
         )}
 
-        <div className="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+        <div className="order-2 lg:order-3 flex flex-wrap items-center justify-end gap-1 sm:gap-2 pointer-events-auto max-w-full">
           {/* Voice Chat Controls (Online Mode) */}
           {state.mode === 'online' && (
             <>
@@ -653,18 +657,22 @@ export const GameTable: React.FC<GameTableProps> = ({
         </div>
       </header>
 
-      {/* Prominent Last Played Card Spotlight (always readable, zero overlap with header) */}
+      {/* Prominent Last Played Card Spotlight (compact on mobile so it never overlaps HUD) */}
       {topCard && (
         <div
-          className="fixed left-3 top-28 xl:top-20 z-20 flex items-center gap-2.5 p-2 pr-3 rounded-2xl border shadow-xl pointer-events-none max-w-[230px] sm:max-w-xs"
+          className={`fixed left-2 sm:left-3 z-20 flex items-center gap-2 p-1.5 pr-2.5 sm:p-2 sm:pr-3 rounded-2xl border shadow-xl pointer-events-none ${
+            isShortLandscape
+              ? 'top-12 max-w-[175px]'
+              : 'top-24 sm:top-28 xl:top-20 max-w-[185px] sm:max-w-xs'
+          }`}
           style={{ background: theme.surfacePanel, borderColor: theme.surfaceBorder }}
         >
-          <UnoCard card={topCard} size="xs" themeId={themeId} />
+          {!isShortLandscape && <UnoCard card={topCard} size="xs" themeId={themeId} />}
           <div className="min-w-0">
-            <div className="text-[10px] uppercase tracking-wider font-bold opacity-65">
+            <div className="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold opacity-65">
               Latest Card
             </div>
-            <div className="text-xs font-extrabold truncate">
+            <div className="text-[11px] sm:text-xs font-extrabold truncate">
               {lastPlayLog ? lastPlayLog.message : formatCardName(topCard)}
             </div>
           </div>
@@ -897,29 +905,29 @@ export const GameTable: React.FC<GameTableProps> = ({
       </AnimatePresence>
 
       {/* Bottom Interactive Card Hand & Controls */}
-      <footer className="relative z-20 flex flex-col items-center pb-3 pt-1 px-2 sm:px-6 pointer-events-none">
-        <div className="w-full max-w-4xl flex items-center justify-between mb-1.5 px-2 pointer-events-auto">
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full border backdrop-blur-md" style={{ background: theme.surfacePanel, borderColor: theme.surfaceBorder }}>
-            <span className="font-bold text-xs sm:text-sm">{viewer.name}</span>
+      <footer className="relative z-20 flex flex-col items-center pb-1.5 sm:pb-3 pt-1 px-1 sm:px-6 pointer-events-none">
+        <div className="w-full max-w-4xl flex flex-wrap items-center justify-between gap-1.5 mb-1 sm:mb-1.5 px-1 sm:px-2 pointer-events-auto">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border backdrop-blur-md whitespace-nowrap" style={{ background: theme.surfacePanel, borderColor: theme.surfaceBorder }}>
+            <span className="font-bold text-[11px] sm:text-sm">{viewer.name}</span>
             {isMyTurn ? (
               <span
-                className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase"
+                className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase"
                 style={{ backgroundColor: theme.tableAccent, color: '#111827' }}
               >
                 Your Turn
               </span>
             ) : (
-              <span className="text-[11px] opacity-75">
+              <span className="text-[10px] sm:text-[11px] opacity-75">
                 {currentTurnPlayer?.name}’s turn…
               </span>
             )}
-            <span className="text-[11px] opacity-75">• {viewer.score} pts</span>
+            <span className="text-[10px] sm:text-[11px] opacity-75">• {viewer.score} pts</span>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={handleDrawClick}
-              className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full border backdrop-blur-md font-display font-bold text-[11px] sm:text-xs cursor-pointer"
+              className="px-2.5 py-1 sm:px-3.5 sm:py-2 rounded-full border backdrop-blur-md font-display font-bold text-[11px] sm:text-xs cursor-pointer whitespace-nowrap"
               style={{ background: theme.surfacePanel, borderColor: theme.surfaceBorder }}
             >
               Draw ({state.drawPileCount})
@@ -928,21 +936,21 @@ export const GameTable: React.FC<GameTableProps> = ({
               onClick={actionCallUno}
               disabled={!canCallUno}
               title="Call Last Card! (Keyboard: U)"
-              className={`px-3.5 py-1.5 sm:px-6 sm:py-2.5 rounded-full font-display font-black text-xs sm:text-base tracking-wider shadow-xl border-2 transition cursor-pointer ${
+              className={`px-3 py-1 sm:px-6 sm:py-2.5 rounded-full font-display font-black text-[11px] sm:text-base tracking-wider shadow-xl border-2 transition cursor-pointer whitespace-nowrap ${
                 canCallUno
                   ? 'bg-gradient-to-r from-red-600 via-red-500 to-amber-500 border-white text-white animate-pulse scale-105 hover:scale-110'
                   : 'bg-red-950/60 border-red-500/40 text-red-200/60 cursor-not-allowed'
               }`}
             >
-              LAST CARD! {canCallUno && !isMobile ? '(Press U)' : ''}
+              LAST CARD! {canCallUno && !isMobile && !isShortLandscape ? '(Press U)' : ''}
             </button>
           </div>
         </div>
 
-        <div className="w-full max-w-5xl overflow-x-auto hand-scroll pb-1.5 sm:pb-2 pt-2 sm:pt-4 px-2 sm:px-4 flex justify-start sm:justify-center pointer-events-auto">
+        <div className="w-full max-w-5xl overflow-x-auto hand-scroll pb-1 sm:pb-2 pt-1.5 sm:pt-4 px-2 sm:px-4 flex justify-start sm:justify-center pointer-events-auto">
           <div
             className={`flex items-end mx-auto ${
-              isMobile
+              isMobile || isShortLandscape
                 ? myHand.length > 5
                   ? '-space-x-2'
                   : 'gap-1'
@@ -954,8 +962,14 @@ export const GameTable: React.FC<GameTableProps> = ({
             {myHand.map((card, index) => {
               const playable = checkPlayable(card);
               const mid = (myHand.length - 1) / 2;
-              const fanRot = myHand.length > 4 ? (index - mid) * (isMobile ? 0.7 : 1.1) : 0;
-              const cardSize = isMobile ? (myHand.length > 8 ? 'xs' : 'sm') : 'md';
+              const fanRot = myHand.length > 4 ? (index - mid) * (isMobile || isShortLandscape ? 0.6 : 1.1) : 0;
+              const cardSize = isShortLandscape
+                ? 'xs'
+                : isMobile
+                ? myHand.length > 8
+                  ? 'xs'
+                  : 'sm'
+                : 'md';
               return (
                 <div
                   key={card.id}
